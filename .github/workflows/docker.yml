@@ -1,0 +1,42 @@
+name: docker
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  build-and-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the image
+        run: docker build -t movies:ci .
+
+      - name: Start the stack
+        env:
+          SQL_SA_PASSWORD: "Str0ng_Passw0rd!1"
+        run: docker compose up -d --wait
+
+      - name: Wait for the app
+        run: |
+          for attempt in $(seq 1 60); do
+            if curl -fsS -o /dev/null http://localhost:8080/Home/Index; then
+              echo "The app answered on attempt $attempt"
+              curl -fsS -o /dev/null http://localhost:8080/Home/Privacy
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "The app never answered; container logs follow"
+          docker compose logs --no-color
+          exit 1
+
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v

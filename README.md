@@ -1,5 +1,7 @@
 # Movies
 
+[![docker](https://github.com/ziadhanii/movies-crud-mvc/actions/workflows/docker.yml/badge.svg)](https://github.com/ziadhanii/movies-crud-mvc/actions/workflows/docker.yml)
+
 A small movie catalogue: list films by rating, add one with a poster, edit it, open its details and delete it. An ASP.NET Core MVC app on Entity Framework Core with SQL Server, where the poster image is uploaded, saved under `wwwroot` and cleaned up when the movie changes or goes.
 
 ## What it does
@@ -23,6 +25,8 @@ docker compose up
 The app answers on <http://localhost:8080>. On first start it applies the EF Core migrations itself, so the database is created for you, and uploaded posters live on a volume so they survive a restart.
 
 The database service is provided by the compose stack; run docker compose up to start it.
+
+That same path runs in CI: `.github/workflows/docker.yml` builds the image and starts the compose stack on every push, waits for the app to answer and fails the build if it does not, so the badge is the proof the container actually comes up.
 
 ## Run it without Docker
 
