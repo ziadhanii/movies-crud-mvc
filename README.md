@@ -1,186 +1,54 @@
-# Movies CRUD MVC Application
+# Movies
 
-A full-featured ASP.NET Core MVC application for managing a movie database with complete CRUD (Create, Read, Update, Delete) operations.
+A small movie catalogue: list films by rating, add one with a poster, edit it, open its details and delete it. An ASP.NET Core MVC app on Entity Framework Core with SQL Server, where the poster image is uploaded, saved under `wwwroot` and cleaned up when the movie changes or goes.
 
-## 🎬 Features
+## What it does
 
-- **Movie Management**: Add, view, edit, and delete movies
-- **Genre Management**: Organize movies by genres
-- **Image Upload**: Upload and manage movie posters with validation
-- **Responsive Design**: Bootstrap-based responsive UI
-- **Toast Notifications**: User-friendly notifications for actions
-- **Data Validation**: Server-side and client-side validation
-- **Entity Framework**: Code-First approach with SQL Server
+- **List** - every movie, highest rated first, with its genre and poster.
+- **Create** - a form with the movie details and a poster upload, validated for file type and size before anything is written.
+- **Edit** - the same form, with the current poster shown; a new upload replaces the file and the old one is deleted.
+- **Details** - the full record for one movie.
+- **Delete** - removes the record and its poster from disk.
+- **Notifications** - a toast confirms each create, update and delete.
 
-## 🛠️ Technologies Used
+## Run it with Docker
 
-- **Backend**: ASP.NET Core 9.0 MVC
-- **Database**: SQL Server with Entity Framework Core 9.0
-- **Frontend**: HTML5, CSS3, Bootstrap, jQuery
-- **Notifications**: NToastNotify (Toastr)
-- **File Upload**: Custom file validation attributes
-- **Icons**: Bootstrap Icons
-- **Animations**: Animate.css
-
-## 📋 Prerequisites
-
-- [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
-- [SQL Server](https://www.microsoft.com/en-us/sql-server/sql-server-downloads) (LocalDB or full version)
-- [Visual Studio 2022](https://visualstudio.microsoft.com/) or [Visual Studio Code](https://code.visualstudio.com/)
-
-## 🚀 Getting Started
-
-### 1. Clone the Repository
+The app and its SQL Server come up together, with nothing else installed:
 
 ```bash
-git clone https://github.com/ziadhanii/movies-crud-mvc.git
-cd movies-crud-mvc
+cp .env.example .env      # then set SQL_SA_PASSWORD
+docker compose up
 ```
 
-### 2. Update Connection String
+The app answers on <http://localhost:8080>. On first start it applies the EF Core migrations itself, so the database is created for you, and uploaded posters live on a volume so they survive a restart.
 
-Update the connection string in `appsettings.json` to match your SQL Server configuration:
+The database service is provided by the compose stack; run docker compose up to start it.
 
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Data Source=.;Initial catalog=Movies;Integrated Security=true;TrustServerCertificate=true"
-  }
-}
-```
+## Run it without Docker
 
-### 3. Install Dependencies
+You need the .NET SDK and a SQL Server instance.
 
 ```bash
-dotnet restore
-```
-
-### 4. Create and Update Database
-
-```bash
-dotnet ef database update
-```
-
-### 5. Run the Application
-
-```bash
+cd Movies
 dotnet run
 ```
 
-The application will be available at `https://localhost:5001` or `http://localhost:5000`.
+The connection string is in `Movies/appsettings.json` and defaults to a local instance with Windows authentication; override it with `ConnectionStrings__DefaultConnection`. The app applies pending migrations on start.
 
-## 📁 Project Structure
+## Built with
 
-```text
-Movies/
-├── Controllers/          # MVC Controllers
-│   ├── HomeController.cs
-│   └── MoviesController.cs
-├── Models/              # Data models
-│   ├── Movie.cs
-│   ├── Genre.cs
-│   └── ErrorViewModel.cs
-├── Views/               # Razor views
-│   ├── Home/
-│   ├── Movies/
-│   └── Shared/
-├── ViewModels/          # View models
-│   ├── MovieFormViewModel.cs
-│   ├── CreateFormViewModel.cs
-│   └── EditFormViewModel.cs
-├── Services/            # Business logic services
-│   ├── IMoviesService.cs
-│   ├── MoviesService.cs
-│   ├── IGenresService.cs
-│   └── GenresService.cs
-├── Data/                # Entity Framework context
-│   └── MoviesDbContext.cs
-├── Migrations/          # EF Core migrations
-├── Attributes/          # Custom validation attributes
-│   ├── AllowedExtensions.cs
-│   └── MaxFileSize.cs
-├── Settings/            # Configuration settings
-│   └── FileSettings.cs
-└── wwwroot/            # Static files (CSS, JS, images)
+- ASP.NET Core MVC with Razor views
+- Entity Framework Core against SQL Server, code-first migrations
+- Custom validation attributes for the poster's extension and size
+- Bootstrap for the layout, with a small toast helper for the notifications
+
+## Layout
+
 ```
-
-## 🎯 Key Features Explained
-
-### Movie Model
-
-- **Title**: Movie title (required, max 255 characters)
-- **Year**: Release year
-- **Rate**: Movie rating
-- **StoryLine**: Movie description (required, max 2500 characters)
-- **Poster**: Image file path (required, max 500 characters)
-- **Genre**: Associated genre (foreign key relationship)
-
-### Custom Validation Attributes
-
-- **AllowedExtensions**: Validates file extensions for uploaded images
-- **MaxFileSize**: Ensures uploaded files don't exceed size limits
-
-### Services Layer
-
-- **IMoviesService/MoviesService**: Handles movie-related business logic
-- **IGenresService/GenresService**: Manages genre operations
-
-## 🎨 UI Features
-
-- **Responsive Design**: Mobile-friendly interface using Bootstrap
-- **Toast Notifications**: Success/error messages using NToastNotify
-- **Image Validation**: Client-side and server-side image validation
-- **Smooth Animations**: Enhanced user experience with Animate.css
-- **DatePicker**: Bootstrap DatePicker for date inputs
-- **SweetAlert2**: Enhanced alert dialogs
-
-## 🔧 Configuration
-
-### File Upload Settings
-
-Configure file upload limits and allowed extensions in `FileSettings.cs`.
-
-### Database Configuration
-
-The application uses Entity Framework Core with SQL Server. Connection strings are configured in `appsettings.json`.
-
-### Toast Notifications
-
-Toast notifications are configured in `Program.cs` with:
-
-- Progress bar enabled
-- Top-right positioning
-- Duplicate prevention
-- Close button
-
-## 📸 Screenshots
-
-<!-- Add screenshots of your application here -->
-
-## 🤝 Contributing
-
-1. Fork the project
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-## 📝 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 👨‍💻 Author
-
-### Ziad Hani
-
-- GitHub: [@ziadhanii](https://github.com/ziadhanii)
-
-## 🙏 Acknowledgments
-
-- ASP.NET Core team for the amazing framework
-- Bootstrap team for the responsive CSS framework
-- All contributors to the open-source libraries used in this project
-
----
-
-⭐ Star this repository if you find it helpful!
+Movies/Controllers   the movie pages and the home pages
+Movies/Services      the movie and genre services behind their interfaces
+Movies/Models        Movie, Genre and the error view model
+Movies/ViewModels    the create and edit forms
+Movies/Attributes    the poster file validation attributes
+Movies/Data          the DbContext and the EF Core migrations
+```
