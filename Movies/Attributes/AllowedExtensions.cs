@@ -1,28 +1,20 @@
-﻿namespace Movies.Attributes
+namespace Movies.Attributes;
+
+public class AllowedExtensions(string allowedExtensions) : ValidationAttribute
 {
-    public class AllowedExtensions : ValidationAttribute
+    private readonly string[] _allowedExtensions = allowedExtensions.Split(',');
+
+    protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)
     {
-        private readonly string _allowedExtensions;
-
-        public AllowedExtensions(string allowedExtensions)
+        if (value is not IFormFile file)
         {
-            _allowedExtensions = allowedExtensions;
-        }
-
-        protected override ValidationResult? IsValid
-            (object? value, ValidationContext validationContext)
-        {
-            if (value is IFormFile file)
-            {
-                var extension = Path.GetExtension(file.FileName);
-                var isAllowed = _allowedExtensions.Split(",").Contains(extension, StringComparer.OrdinalIgnoreCase);
-                if (!isAllowed)
-                {
-                    return new ValidationResult($"Only{_allowedExtensions} are allowed! ");
-                }
-            }
-
             return ValidationResult.Success;
         }
+
+        var extension = Path.GetExtension(file.FileName);
+
+        return _allowedExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase)
+            ? ValidationResult.Success
+            : new ValidationResult($"Only {allowedExtensions} are allowed.");
     }
 }

@@ -1,10 +1,8 @@
-﻿namespace Movies.ViewModels
-{
-    public class CreateFormViewModel : MovieFormViewModel
-    {
-        [AllowedExtensions(FileSettings.AllowedExtensions),
-         MaxFileSize(FileSettings.MaxFileSizeInBytes)]
+namespace Movies.ViewModels;
 
-        public IFormFile Poster { get; set; } = default!;
-    }
+public class CreateFormViewModel : MovieFormViewModel
+{
+    [AllowedExtensions(FileSettings.AllowedExtensions)]
+    [MaxFileSize(FileSettings.MaxFileSizeInBytes)]
+    public new IFormFile Poster { get; set; } = default!;
 }

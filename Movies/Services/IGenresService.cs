@@ -1,7 +1,6 @@
-﻿namespace Movies.Services
+namespace Movies.Services;
+
+public interface IGenresService
 {
-    public interface IGenresService
-    {
-        IEnumerable<SelectListItem> GetSelectList();
-    }
+    Task<IReadOnlyList<SelectListItem>> GetSelectListAsync(CancellationToken cancellationToken = default);
 }

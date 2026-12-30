@@ -1,13 +1,12 @@
-﻿namespace Movies.ViewModels
+namespace Movies.ViewModels;
+
+public class EditFormViewModel : MovieFormViewModel
 {
-    public class EditFormViewModel : MovieFormViewModel
-    {
-        public int Id { get; set; }
-        public string? CurrentPoster { get; set; }
+    public int Id { get; set; }
 
-        [AllowedExtensions(FileSettings.AllowedExtensions),
-         MaxFileSize(FileSettings.MaxFileSizeInBytes)]
+    public string? CurrentPoster { get; set; }
 
-        public IFormFile? Poster { get; set; } = default!;
-    }
+    [AllowedExtensions(FileSettings.AllowedExtensions)]
+    [MaxFileSize(FileSettings.MaxFileSizeInBytes)]
+    public new IFormFile? Poster { get; set; }
 }

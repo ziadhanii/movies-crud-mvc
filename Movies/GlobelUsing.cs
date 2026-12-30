@@ -10,7 +10,6 @@ global using Movies.Settings;
 global using Movies.ViewModels;
 global using Movies.Services;
 global using Movies.Attributes;
-global using NToastNotify;
 global using Microsoft.AspNetCore.Identity;
 global using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 global using Microsoft.AspNetCore.Authorization;

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8"/>
@@ -47,8 +47,19 @@
 <link href="~/lib/animate.css/animate.min.css" rel="stylesheet"/>
 <script src="~/lib/bootstrap-datepicker/js/bootstrap-datepicker.min.js"></script>
 <script src="~/lib/bootbox.js/bootbox.min.js"></script>
+<script src="~/js/toast.js" asp-append-version="true"></script>
 <script src="~/js/site.js" asp-append-version="true"></script>
 @await RenderSectionAsync("Scripts", required: false)
-@await Component.InvokeAsync("NToastNotify")
+@if (TempData["Success"] is string successMessage)
+{
+    <div class="toast-container position-fixed top-0 end-0 p-3">
+        <div class="toast align-items-center text-bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true" data-autohide="true" data-delay="4000">
+            <div class="d-flex">
+                <div class="toast-body">@successMessage</div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+}
 </body>
 </html>

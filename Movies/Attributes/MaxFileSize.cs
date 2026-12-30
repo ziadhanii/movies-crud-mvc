@@ -1,27 +1,14 @@
-﻿namespace Movies.Attributes
+namespace Movies.Attributes;
+
+public class MaxFileSize(int maxFileSize) : ValidationAttribute
 {
-    public class MaxFileSize : ValidationAttribute
+    protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)
     {
-        private readonly int _maxFileSize;
-
-        public MaxFileSize(int maxFileSize)
+        if (value is IFormFile { Length: var length } && length > maxFileSize)
         {
-            _maxFileSize = maxFileSize;
+            return new ValidationResult($"Maximum allowed size is {maxFileSize} bytes.");
         }
 
-        protected override ValidationResult? IsValid
-            (object? value, ValidationContext validationContext)
-        {
-            var file = value as IFormFile;
-            if (file is not null)
-            {
-                if (file.Length > _maxFileSize)
-                {
-                    return new ValidationResult($"Maximum allowed size is{_maxFileSize}bytes ");
-                }
-            }
-
-            return ValidationResult.Success;
-        }
+        return ValidationResult.Success;
     }
 }

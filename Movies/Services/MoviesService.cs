@@ -1,130 +1,117 @@
-﻿namespace Movies.Services
+namespace Movies.Services;
+
+public class MoviesService(MoviesDbContext context, IWebHostEnvironment webHostEnvironment) : IMoviesService
 {
-    public class MoviesService : IMoviesService
+    private readonly string _imagesPath = Path.Combine(webHostEnvironment.WebRootPath, FileSettings.ImagesPath);
+
+    public async Task<IReadOnlyList<Movie>> GetAllAsync(CancellationToken cancellationToken = default)
+        => await context.Movies
+            .AsNoTracking()
+            .Include(movie => movie.Genre)
+            .OrderByDescending(movie => movie.Rate)
+            .ToListAsync(cancellationToken);
+
+    public async Task<Movie?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
+        => await context.Movies
+            .AsNoTracking()
+            .Include(movie => movie.Genre)
+            .SingleOrDefaultAsync(movie => movie.Id == id, cancellationToken);
+
+    public async Task CreateAsync(CreateFormViewModel model, CancellationToken cancellationToken = default)
     {
-        private readonly MoviesDbContext _context;
-        private readonly String _imagesPath;
-
-        public MoviesService(MoviesDbContext context
-            , IWebHostEnvironment webHostEnvironment)
+        var movie = new Movie
         {
-            _context = context;
-            _imagesPath = $"{webHostEnvironment.WebRootPath}{FileSettings.ImagesPath}";
+            Title = model.Title,
+            StoryLine = model.StoryLine,
+            Year = model.Year,
+            Rate = model.Rate,
+            GenreId = model.GenreId,
+            Poster = await SavePosterAsync(model.Poster, cancellationToken)
+        };
+
+        context.Movies.Add(movie);
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<Movie?> UpdateAsync(EditFormViewModel model, CancellationToken cancellationToken = default)
+    {
+        var movie = await context.Movies.SingleOrDefaultAsync(m => m.Id == model.Id, cancellationToken);
+
+        if (movie is null)
+        {
+            return null;
         }
 
-        public IEnumerable<Movie> GetAll()
+        var previousPoster = movie.Poster;
+        var hasNewPoster = model.Poster is not null;
+
+        movie.Title = model.Title;
+        movie.StoryLine = model.StoryLine;
+        movie.GenreId = model.GenreId;
+        movie.Year = model.Year;
+        movie.Rate = model.Rate;
+
+        if (hasNewPoster)
         {
-            var movies = _context.Movies
-                .OrderByDescending(m => m.Rate)
-                .AsNoTracking()
-                .Include(d => d.Genre)
-                .ToList();
-            return movies;
+            movie.Poster = await SavePosterAsync(model.Poster!, cancellationToken);
         }
 
-        public Movie? GetById(int id)
+        if (await context.SaveChangesAsync(cancellationToken) == 0)
         {
-            var movie = _context.Movies
-                .Include(d => d.Genre)
-                .AsNoTracking()
-                .SingleOrDefault(d => d.Id == id);
-            return movie;
-        }
-
-        public async Task Create(CreateFormViewModel model)
-        {
-            var posterName = await SavePoster(model.Poster);
-
-            Movie movie = new()
-            {
-                Title = model.Title,
-                StoryLine = model.StoryLine,
-                Year = model.Year,
-                Rate = model.Rate,
-                GenreId = model.GenreId,
-                Poster = posterName,
-            };
-            _context.Add(movie);
-            _context.SaveChanges();
-        }
-
-
-        public async Task<Movie?> Update(EditFormViewModel model)
-        {
-            var movie = _context.Movies
-                .Include(g => g.Genre)
-                .SingleOrDefault(g => g.Id == model.Id);
-
-            if (movie is null)
-                return null;
-
-            var hasNewPoster = model.Poster is not null;
-            var oldPoster = movie.Poster;
-
-            movie.Title = model.Title;
-            movie.StoryLine = model.StoryLine;
-            movie.GenreId = model.GenreId;
-            movie.Year = model.Year;
-            movie.Rate = model.Rate;
             if (hasNewPoster)
             {
-                movie.Poster = await SavePoster(model.Poster!);
+                DeletePoster(movie.Poster);
             }
 
-            var effectedRows = _context.SaveChanges();
-
-            if (effectedRows > 0)
-            {
-                if (hasNewPoster)
-                {
-                    var poster = Path.Combine(_imagesPath, oldPoster);
-                    File.Delete(poster);
-                }
-
-                return movie;
-            }
-            else
-            {
-                var poster = Path.Combine(_imagesPath, movie.Poster);
-                File.Delete(poster);
-
-                return null;
-            }
+            return null;
         }
 
-        public bool Delete(int id)
+        if (hasNewPoster)
         {
-            var isDeleted = false;
-            var movie = _context.Movies.Find(id);
-            if (movie is null)
-            {
-                return isDeleted;
-            }
-
-            _context.Movies.Remove(movie);
-
-
-            var effectedRows = _context.SaveChanges();
-            if (effectedRows > 0)
-            {
-                isDeleted = true;
-                var poster = Path.Combine(_imagesPath, movie.Poster);
-                File.Delete(poster);
-            }
-
-            return isDeleted;
+            DeletePoster(previousPoster);
         }
 
-        private async Task<string> SavePoster(IFormFile poster)
+        return movie;
+    }
+
+    public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
+    {
+        var movie = await context.Movies.SingleOrDefaultAsync(m => m.Id == id, cancellationToken);
+
+        if (movie is null)
         {
-            var posterName = $"{Guid.NewGuid()}{Path.GetExtension(poster.FileName)}";
+            return false;
+        }
 
-            var path = Path.Combine(_imagesPath, posterName);
+        context.Movies.Remove(movie);
 
-            await using var stream = File.Create(path);
-            await poster.CopyToAsync(stream);
+        if (await context.SaveChangesAsync(cancellationToken) == 0)
+        {
+            return false;
+        }
 
-            return posterName;
+        DeletePoster(movie.Poster);
+        return true;
+    }
+
+    private async Task<string> SavePosterAsync(IFormFile poster, CancellationToken cancellationToken)
+    {
+        var posterName = $"{Guid.NewGuid()}{Path.GetExtension(poster.FileName)}";
+        var path = Path.Combine(_imagesPath, posterName);
+
+        await using var stream = File.Create(path);
+        await poster.CopyToAsync(stream, cancellationToken);
+
+        return posterName;
+    }
+
+    private void DeletePoster(string posterName)
+    {
+        var path = Path.Combine(_imagesPath, posterName);
+
+        if (File.Exists(path))
+        {
+            File.Delete(path);
         }
     }
 }

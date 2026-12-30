@@ -1,13 +1,14 @@
-﻿namespace Movies.Services
+namespace Movies.Services;
+
+public interface IMoviesService
 {
-    public interface IMoviesService
-    {
-        IEnumerable<Movie> GetAll();
-        Movie? GetById(int id);
+    Task<IReadOnlyList<Movie>> GetAllAsync(CancellationToken cancellationToken = default);
 
-        Task Create(CreateFormViewModel game);
-        Task<Movie?> Update(EditFormViewModel model);
+    Task<Movie?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
 
-        bool Delete(int id);
-    }
+    Task CreateAsync(CreateFormViewModel model, CancellationToken cancellationToken = default);
+
+    Task<Movie?> UpdateAsync(EditFormViewModel model, CancellationToken cancellationToken = default);
+
+    Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default);
 }
